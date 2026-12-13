@@ -1,0 +1,90 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date: 04.12.2026 08:51:35
+-- Design Name: 
+-- Module Name: TEST_SPI_CLK - Behavioral
+-- Project Name: 
+-- Target Devices: 
+-- Tool Versions: 
+-- Description: 
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
+----------------------------------------------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx leaf cells in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity TEST_SPI_CLK is
+     Port ( 
+            clk : in std_logic;
+            not_cs : out std_logic;
+            d_in : out std_logic;
+            d_out : in std_logic;
+            sclk : out std_logic
+     );
+end TEST_SPI_CLK;
+
+architecture Behavioral of TEST_SPI_CLK is
+
+--    signal clk : std_logic := '0';
+--    signal not_cs : std_logic := '1';
+--    signal d_in : std_logic := '0';
+--    signal d_out : std_logic := 'Z';
+--    signal sclk : std_logic := '0';
+
+    signal mode : std_logic_vector(3 downto 0) := "1011";
+    signal cnt_cycle: unsigned (3 downto 0) := (others => '0');     -- trames de 16 bits donc 16 cycles 
+    signal sclk_i : std_logic := '0';                               -- MODIF : copie interne de sclk (lisible)
+
+
+begin
+   
+    sclk <= sclk_i;                                                 -- MODIF
+    
+    with cnt_cycle select                          --décodeur pour sélectionner les segments
+        d_in <= mode(0) when "0000",
+                mode(1) when "0001",
+                mode(2) when "0010",
+                mode(3) when "0011",
+                '0'     when others;
+   
+    process(clk)     -- process pour le rafraichissement de l'écran                                               
+        variable divFreq : unsigned(5 DOWNTO 0):=(OTHERS=>'0');
+--        variable divFreqAFF : unsigned(17 DOWNTO 0):=(OTHERS=>'0');
+        
+       begin
+       not_cs <= '0';
+        if rising_edge(clk) then
+            if divFreq = "101010" then
+                divFreq :=(OTHERS=>'0');
+                sclk_i <= not sclk_i;                               -- MODIF
+                    if (sclk_i = '1') then                          -- MODIF : not_cs ne peut pas être lu
+                            cnt_cycle <= cnt_cycle + 1; 
+                    end if;
+            end if;
+           
+            divFreq := divFreq + 1;
+        end if;
+    end process; 
+    
+    
+    
+
+end Behavioral;

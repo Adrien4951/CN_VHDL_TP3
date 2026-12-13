@@ -6,3 +6,18 @@
 Thumbs.db
 desktop.ini
 ~$*
+
+# compte rendu (fichiers de travail)
+.cr/
+
+# Vivado : fichiers generes (regeneres a l'ouverture du projet)
+*.cache/
+*.hw/
+*.runs/
+*.sim/
+*.ip_user_files/
+*.gen/
+*.jou
+*.str
+*.wdb
+.Xil/
